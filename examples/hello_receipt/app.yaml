@@ -1,0 +1,10 @@
+name: Hello receipt
+icon: 🧾
+description: Prints a test receipt on a thermal printer every minute, over the MCU's Serial3 (SCL/SDA) or USB.
+ports: []
+bricks:
+  - jimbruges:thermal_printer:
+      variables:
+        PRINTER_PORT: serial
+        PRINTER_UART: "3"
+        PRINTER_BAUD: "9600"

@@ -1,0 +1,68 @@
+id: jimbruges:thermal_printer
+version: 1.0.0
+name: Thermal Printer (ESC/POS)
+description: Prints images and text on an ESC/POS thermal receipt printer, over the MCU's UART or USB, from a background queue.
+author: Jim Bruges
+author_handle: jimbruges
+brick_repo: https://github.com/jimbruges/thermal-printer-brick
+license: MPL-2.0
+
+category: miscellaneous
+supported_boards: [unoq, ventunoq]
+
+# USB printers are opened from the main app container (/dev/usb/lp*, /dev/ttyACM*,
+# /dev/ttyUSB*), so devices have to be mapped in. Serial printers go through the sketch.
+mount_devices_into_container: true
+
+variables:
+  - name: PRINTER_PORT
+    default_value: serial
+    description: >
+      "serial" for a printer on the MCU's UART (needs the printer functions in the sketch,
+      see the example) or "usb" for a USB printer written directly from Linux.
+
+  - name: PRINTER_BAUD
+    default_value: "9600"
+    description: Printer baud rate (9600, 19200, 38400, 57600 or 115200). Serial and USB-serial printers.
+
+  - name: PRINTER_UART
+    default_value: "3"
+    description: >
+      MCU UART for "serial": 3 = Serial3 on the SCL/SDA pins (D21 TX, D20 RX, recommended),
+      1 = Serial1 on D1 TX / D0 RX (also the Zephyr console).
+
+  - name: PRINTER_DEVICE
+    default_value: auto
+    description: >
+      USB only. "auto" uses the first printer found (/dev/usb/lp*, /dev/ttyACM*,
+      /dev/ttyUSB*), or give a device path.
+
+  - name: PRINTER_RASTER_MODE
+    default_value: gs_v0
+    description: >
+      Image command the printer understands: gs_v0 (GS v 0, most ESC/POS printers and the
+      CSN-A2), dc2_star (DC2 *), esc_star (ESC *) or esc_k (ESC K, SPRT printers).
+
+  - name: PRINTER_FEED_MM
+    default_value: "22"
+    description: Paper fed after each receipt, in mm, so it clears the tear bar.
+
+  - name: PRINTER_FLIP
+    default_value: "false"
+    description: Rotate every receipt 180°, for printers mounted upside down.
+
+  - name: PRINTER_HEAT_TIME
+    default_value: "0"
+    description: >
+      Heating time (ESC 7, CSN-A2 family) in 10 µs units: higher is darker and slower.
+      0 leaves the printer's own setting.
+
+  - name: PRINTER_STRETCH
+    default_value: "100"
+    description: Vertical scale in %, for printers whose paper step is short or long (CSN-A2 about 136).
+
+  - name: PRINTER_MAX_RUN
+    default_value: "0"
+    description: >
+      If above 0, solid black runs longer than this many dots are printed as a checker, so
+      a printer powered from the board doesn't brown it out. 32 works well.
